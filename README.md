@@ -17,7 +17,7 @@ This folder contains a Homework 3 submission package based on `SYSEN_HW2` data.
 From repository root:
 
 ```bash
-python3 11_decision_support/homework3_submission/homework3_ai_report_validation_system.py
+python3 homework3_ai_report_validation_system.py
 ```
 
 The script writes result files into `outputs/`.
