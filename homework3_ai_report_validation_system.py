@@ -19,7 +19,6 @@ from scipy import stats  # for t-tests and ANOVA
 ## 0.2 Configuration #################################
 
 BASE_DIR = Path(__file__).resolve().parent
-HW2_DATA = BASE_DIR.parent.parent / "SYSEN_HW2" / "course_resources.csv"
 LOCAL_DATA_COPY = BASE_DIR / "data" / "course_resources.csv"
 OUTPUT_DIR = BASE_DIR / "outputs"
 OUTPUT_REPORTS = OUTPUT_DIR / "prompt_comparison_reports_hw2.csv"
@@ -142,30 +141,30 @@ def generate_reports_from_hw2_data(hw2_data):
 
 ## 2.1 Rubric Dimension Scoring #################################
 
-def score_source_alignment(text_lower, source_row):
+def score_source_alignment(text_lower, report_context):
     """
     Score whether report stays aligned to source metadata and content.
     Checks title, category, difficulty, and at least one source keyword.
     """
-    title_hit = str(source_row["title"]).lower() in text_lower
-    category_hit = str(source_row["category"]).lower() in text_lower
-    difficulty_hit = str(source_row["difficulty"]).lower() in text_lower
-    keywords = [k.strip().lower() for k in str(source_row["keywords"]).split(",") if k.strip() != ""]
+    title_hit = str(report_context["title"]).lower() in text_lower
+    category_hit = str(report_context["category"]).lower() in text_lower
+    difficulty_hit = str(report_context["difficulty"]).lower() in text_lower
+    keywords = [k.strip().lower() for k in str(report_context["keywords"]).split(",") if k.strip() != ""]
     keyword_hit = any(keyword in text_lower for keyword in keywords)
     hits = sum([title_hit, category_hit, difficulty_hit, keyword_hit])
     return clamp_score(1 + hits)
 
 
-def score_evidence_specificity(text_lower, source_row):
+def score_evidence_specificity(text_lower, report_context):
     """
     Score specificity by checking how many source fields are explicitly reused.
     """
     checks = [
-        str(source_row["title"]).lower() in text_lower,
-        str(source_row["category"]).lower() in text_lower,
-        str(source_row["difficulty"]).lower() in text_lower,
-        any(k.strip().lower() in text_lower for k in str(source_row["keywords"]).split(",")),
-        any(token in text_lower for token in re.findall(r"[a-zA-Z]{5,}", str(source_row["source_content"]).lower())[:4]),
+        str(report_context["title"]).lower() in text_lower,
+        str(report_context["category"]).lower() in text_lower,
+        str(report_context["difficulty"]).lower() in text_lower,
+        any(k.strip().lower() in text_lower for k in str(report_context["keywords"]).split(",")),
+        any(token in text_lower for token in re.findall(r"[a-zA-Z]{5,}", str(report_context["source_content"]).lower())[:4]),
     ]
     hits = sum(checks)
     return clamp_score(1 + (hits * 0.8))
@@ -240,11 +239,11 @@ def score_single_report(report_row):
 
 ## 3.1 Load SYSEN_HW2 Data #################################
 
-hw2_data = pd.read_csv(HW2_DATA)
+hw2_data = pd.read_csv(LOCAL_DATA_COPY)
 hw2_data.to_csv(LOCAL_DATA_COPY, index=False)
 
 print("===== HOMEWORK 3: HW2-BASED CUSTOM VALIDATION SYSTEM =====")
-print(f"Loaded {len(hw2_data)} source records from: {HW2_DATA}")
+print(f"Loaded {len(hw2_data)} source records from: {LOCAL_DATA_COPY}")
 print(f"Saved local data copy to: {LOCAL_DATA_COPY}")
 print()
 
@@ -309,7 +308,7 @@ f_stat, p_anova = stats.f_oneway(scores_a, scores_b, scores_c)
 
 best_prompt = summary.sort_values("overall_mean", ascending=False).iloc[0]["prompt_id"]
 
-lines = [
+stats_report_lines = [
     "HOMEWORK 3 Statistical Results (SYSEN_HW2 Data)",
     "===============================================",
     "",
@@ -322,9 +321,11 @@ lines = [
 ]
 
 for _, row in summary.sort_values("overall_mean", ascending=False).iterrows():
-    lines.append(f"  Prompt {row['prompt_id']}: mean={row['overall_mean']:.3f}, sd={row['overall_std']:.3f}, n={int(row['n'])}")
+    stats_report_lines.append(
+        f"  Prompt {row['prompt_id']}: mean={row['overall_mean']:.3f}, sd={row['overall_std']:.3f}, n={int(row['n'])}"
+    )
 
-lines.extend(
+stats_report_lines.extend(
     [
         "",
         "Welch t-tests (overall_score):",
@@ -340,7 +341,7 @@ lines.extend(
     ]
 )
 
-OUTPUT_STATS.write_text("\n".join(lines), encoding="utf-8")
+OUTPUT_STATS.write_text("\n".join(stats_report_lines), encoding="utf-8")
 
 print("Saved statistics report:")
 print(f"  {OUTPUT_STATS}")

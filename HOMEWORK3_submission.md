@@ -1,30 +1,5 @@
-# 📌 HOMEWORK
 
-## Homework 3 Submission: AI Report Validation System
-
-🕒 *Estimated Time: 3-4 hours*
-
----
-
-## 📋 Homework Overview
-
-This homework compiles my work into a complete **AI report validation system** that is grounded in `SYSEN_HW2` data. I used a local data copy at `11_decision_support/homework3_submission/data/course_resources.csv` (copied from `SYSEN_HW2/course_resources.csv`) as the source dataset, generated Prompt A/B/C report variants for each row, and then evaluated those outputs using a customized rubric and statistical testing.
-
-This submission builds on:
-- Homework 2 data source (original): [`SYSEN_HW2/course_resources.csv`](../../SYSEN_HW2/course_resources.csv)
-- Homework 3 local data copy used by script: [`data/course_resources.csv`](data/course_resources.csv)
-- Homework 2 AI system context: [`SYSEN_HW2/homework2_ai_agent_system.py`](../../SYSEN_HW2/homework2_ai_agent_system.py)
-- Module 9 quality control concepts from [`LAB_ai_quality_control.md`](../../09_text_analysis/LAB_ai_quality_control.md)
-
----
-
-## ✅ Your Deliverable
-
-### AI Report Validation System [100 pts]
-
-**Requirements:**
-
-- [x] **📝 [30 pts] Writing Component**
+- **📝 [30 pts] Writing Component**
 
 I designed a custom validator focused on decision-support quality for systems engineering resource recommendations. Instead of using the LAB's default Likert-only framework, I used five task-specific dimensions: `source_alignment`, `evidence_specificity`, `actionability`, `technical_tone`, and `decision_readiness`. Each dimension is scored from 1-5, and `overall_score` is computed as a weighted average.
 
@@ -34,9 +9,16 @@ Experimentally, Prompt A was the strongest performer. Mean overall scores were: 
 
 A design challenge was balancing fairness and discriminative power. If the rubric is too strict, concise reports are over-penalized; if it is too lenient, casual language passes too easily. The final weighted rubric made these tradeoffs transparent and gave a defensible basis for selecting Prompt A in a decision-support workflow.
 
-- [x] **🔗 [20 pts] Git Repository Links**
+To make the experiment reproducible, I kept the generation and scoring stages deterministic and file-based. Every generated report is saved in `prompt_comparison_reports_hw2.csv`, and each scored row keeps source metadata (`source_id`, `title`, `category`, `difficulty`) so I can trace each score back to its original record. This is important for auditability because the same rubric can be rerun after changing prompt text, weights, or data rows.
+
+I also treated this as a mini prompt-engineering study instead of a one-off script run. Prompt A intentionally represents a governance-oriented analyst style with explicit recommendation and implementation checkpoints. Prompt B represents a realistic "fast summary" style that many teams prefer for speed. Prompt C is a stress-test baseline to show what happens when tone and structure are under-specified. This design lets me measure not only "best average score" but also how sensitive the quality dimensions are to prompt framing choices.
+
+From a systems perspective, the strongest practical insight is that format constraints and explicit task framing matter as much as content. Prompt B still performs reasonably on tone and readiness, but it loses points on actionability depth because the prompt asks for brevity first. Prompt C retains partial source alignment yet fails on technical communication quality, which creates risk if these outputs are used in stakeholder-facing decisions. In practice, this means prompt templates should be versioned and validated like any other decision-support artifact.
+
+- **🔗 [20 pts] Git Repository Links**
 
 Core implementation:
+
 - Homework 3 validation script: [homework3_ai_report_validation_system.py](https://github.com/timothyfraser/dsai/blob/main/11_decision_support/homework3_submission/homework3_ai_report_validation_system.py)
 - Generated Prompt A/B/C reports from HW2 data: [prompt_comparison_reports_hw2.csv](https://github.com/timothyfraser/dsai/blob/main/11_decision_support/homework3_submission/outputs/prompt_comparison_reports_hw2.csv)
 - Detailed rubric scores output: [homework3_validation_scores.csv](https://github.com/timothyfraser/dsai/blob/main/11_decision_support/homework3_submission/outputs/homework3_validation_scores.csv)
@@ -44,11 +26,11 @@ Core implementation:
 - Statistical test output: [homework3_stat_results.txt](https://github.com/timothyfraser/dsai/blob/main/11_decision_support/homework3_submission/outputs/homework3_stat_results.txt)
 
 Validated report sources:
+
 - Homework 2 source data (original): [course_resources.csv](https://github.com/timothyfraser/dsai/blob/main/SYSEN_HW2/course_resources.csv)
 - Homework 3 local source data (used in this run): [course_resources.csv](https://github.com/timothyfraser/dsai/blob/main/11_decision_support/homework3_submission/data/course_resources.csv)
 - Homework 2 project context: [SYSEN_HW2/homework2_ai_agent_system.py](https://github.com/timothyfraser/dsai/blob/main/SYSEN_HW2/homework2_ai_agent_system.py)
-
-- [x] **📸 [25 pts] Screenshots/Outputs**
+- **📸 [25 pts] Screenshots/Outputs**
 
 Output Sample 1 - script execution:
 
@@ -96,17 +78,19 @@ Prompt A report example (source_id=1):
 "Resource 'System Dynamics Basics' is categorized under modeling at a beginner level... Recommendation: integrate this resource into the AI agent workflow..."
 ```
 
-- [x] **📚 [25 pts] Documentation**
+- **📚 [25 pts] Documentation**
 
 ### Validation Criteria Table
 
-| Dimension | Scale | Description | Measurement Approach | Weight |
-|---|---|---|---|---|
-| `source_alignment` | 1-5 | Checks whether report reflects source metadata | Matches title/category/difficulty and at least one keyword | 0.30 |
-| `evidence_specificity` | 1-5 | Rewards concrete grounding in source details | Measures explicit reuse of source fields/content tokens | 0.25 |
-| `actionability` | 1-5 | Scores recommendation usefulness for decisions | Detects implementation/action terms | 0.20 |
-| `technical_tone` | 1-5 | Penalizes casual writing style | Detects informal phrases and applies tone penalties | 0.15 |
-| `decision_readiness` | 1-5 | Checks meeting-ready recommendation framing | Requires recommendation + operational context | 0.10 |
+
+| Dimension              | Scale | Description                                    | Measurement Approach                                       | Weight |
+| ---------------------- | ----- | ---------------------------------------------- | ---------------------------------------------------------- | ------ |
+| `source_alignment`     | 1-5   | Checks whether report reflects source metadata | Matches title/category/difficulty and at least one keyword | 0.30   |
+| `evidence_specificity` | 1-5   | Rewards concrete grounding in source details   | Measures explicit reuse of source fields/content tokens    | 0.25   |
+| `actionability`        | 1-5   | Scores recommendation usefulness for decisions | Detects implementation/action terms                        | 0.20   |
+| `technical_tone`       | 1-5   | Penalizes casual writing style                 | Detects informal phrases and applies tone penalties        | 0.15   |
+| `decision_readiness`   | 1-5   | Checks meeting-ready recommendation framing    | Requires recommendation + operational context              | 0.10   |
+
 
 This differs from the LAB template by using **domain-specific criteria and explicit weighted scoring** rather than equal-weight generic Likert dimensions.
 
@@ -126,6 +110,13 @@ This differs from the LAB template by using **domain-specific criteria and expli
 - Decision threshold: `p < 0.05`
 - Result: Prompt A performed significantly better than Prompt B and Prompt C
 
+### Interpretation Notes
+
+- Prompt A reached a ceiling (`overall_mean = 5.000`), which indicates that this rubric currently rewards its structure very strongly.
+- Prompt B had moderate variance (`overall_std = 0.359`) and is a good candidate for iterative improvement because it is close to acceptable quality while remaining concise.
+- Prompt C had the weakest results by design and acts as a negative control showing why casual style is risky for technical recommendations.
+- The precision-loss warning from `scipy` appears because Prompt A scores are almost identical; significance conclusions are still directionally consistent with the group means.
+
 ### System Design and Technical Details
 
 - Main script: `11_decision_support/homework3_submission/homework3_ai_report_validation_system.py`
@@ -137,28 +128,20 @@ This differs from the LAB template by using **domain-specific criteria and expli
   - `11_decision_support/homework3_submission/outputs/homework3_stat_results.txt`
 - Python packages: `pandas`, `scipy`
 
+### Limitations and Next Iteration Plan
+
+- Current sample size is small (`n=10` per prompt), so confidence in effect size should be interpreted cautiously.
+- Reports are generated by deterministic templates instead of live API calls, which improves reproducibility but under-represents real model variability.
+- Future version: add stochastic generation runs (multiple seeds/temperatures), then compare both prompt effects and run-to-run variance.
+- Future version: add effect size metrics (for example Cohen's d for pairwise tests) and confidence intervals in the stats output.
+- Future version: introduce rubric calibration by scoring a small manually-reviewed set and tuning weights against human judgments.
+
 ### Usage Instructions
 
 1. Install dependencies:
-   - `pip install pandas scipy`
+  - `pip install pandas scipy`
 2. Run from repository root:
-   - `python3 11_decision_support/homework3_submission/homework3_ai_report_validation_system.py`
+  - `python3 11_decision_support/homework3_submission/homework3_ai_report_validation_system.py`
 3. Check output files in `11_decision_support/homework3_submission/outputs/`.
 4. Use summary and stats files in the final report write-up.
 
-**Total: 100 pts**
-
----
-
-## 📤 To Submit
-
-- For credit: This submission includes all four required components (writing, git links, outputs, and documentation) for the AI Report Validation System.
-- Export this file into your requested `.docx` format before Canvas submission.
-
----
-
-![](../../docs/images/homework.png)
-
----
-
-← 🏠 [Back to Top](#HOMEWORK)
