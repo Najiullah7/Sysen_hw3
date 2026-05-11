@@ -1,0 +1,23 @@
+HOMEWORK 3 Statistical Results (SYSEN_HW2 Data)
+===============================================
+
+Prompt definitions:
+  Prompt A: Write a formal analyst memo that names the resource title, category, and difficulty; uses two exact keywords; summarizes the content in technical language; and ends with a concrete recommendation plus one implementation checkpoint.
+  Prompt B: Write a concise 2-3 sentence recommendation. Mention the title and category, keep it short, and include one suggested action.
+  Prompt C: Write a casual quick take as if speaking to a friend. Keep it light, skip formal structure, and give an informal opinion on what to do next.
+
+Prompt means (overall_score):
+  Prompt A: mean=5.000, sd=0.000, n=10
+  Prompt B: mean=3.790, sd=0.359, n=10
+  Prompt C: mean=2.715, sd=0.372, n=10
+
+Welch t-tests (overall_score):
+  A vs B: t=10.6626, p=0.000002
+  A vs C: t=19.4258, p=0.000000
+  B vs C: t=6.5772, p=0.000004
+
+One-way ANOVA:
+  F=146.7579, p=0.000000
+
+Best-performing prompt by mean overall score: Prompt A
+Interpretation threshold: p < 0.05 indicates statistical significance.

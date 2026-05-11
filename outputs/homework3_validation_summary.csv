@@ -1,0 +1,4 @@
+prompt_id,n,overall_mean,overall_std,source_alignment_mean,evidence_specificity_mean,actionability_mean,technical_tone_mean,decision_readiness_mean
+A,10,5.0,0.0,5.0,5.0,5.0,5.0,5.0
+B,10,3.79,0.359,3.9,3.4,2.6,5.0,5.0
+C,10,2.715,0.372,3.9,3.5,1.1,1.0,3.0
